@@ -1,0 +1,30 @@
+# Secrets and local environment files (never bake into Docker image)
+.env
+*.env
+**/.env
+!.env.example
+!*/.env.example
+
+# Git & OS files
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+*.log
+
+# Python caches & virtualenvs
+**/__pycache__
+**/*.py[cod]
+**/venv
+**/.venv
+.pytest_cache
+
+# Node modules & stale builds
+**/node_modules
+frontend/dist
+build
+
+# Non-runtime folders
+evaluations
+tests
+mcp_server

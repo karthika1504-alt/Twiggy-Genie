@@ -1,6 +1,6 @@
 from pathlib import Path
 from functools import lru_cache
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +50,19 @@ class Settings(BaseSettings):
         alias="CORS_ORIGINS",
     )
     max_agent_tool_rounds: int = Field(default=8, alias="MAX_AGENT_TOOL_ROUNDS")
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Normalize Railway/Heroku postgres:// or postgresql:// URLs for SQLAlchemy psycopg2."""
+        if not isinstance(value, str):
+            return value
+        url = value.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg2://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + url[len("postgresql://") :]
+        return url
 
     @property
     def cors_origin_list(self) -> list[str]:
